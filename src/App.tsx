@@ -3,11 +3,10 @@ import clsx from "clsx"
 import ReactConfetti from "react-confetti"
 import { languages } from "./languages"
 import { getFarewellText, getRandomWord } from "./utils"
-import { words } from './words'
 
 export default function App() {
 
-    const [currentWord, setCurrentWord] = useState(() => getRandomWord(words))
+    const [currentWord, setCurrentWord] = useState(() => getRandomWord())
     const [guess, setGuess] = useState([])
 
     const wrongGuessCount = guess.filter(el => !currentWord.split('').includes(el)).length
@@ -115,7 +114,7 @@ export default function App() {
     function playNewGame() {
         setGuess([])
         setCurrentWord(() => getRandomWord(words))
-    }
+    } 
 
     return (
         <main className="container">
