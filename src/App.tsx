@@ -5,16 +5,24 @@ import { languages } from "./languages"
 import { getFarewellText, getRandomWord } from "./utils"
 
 export default function App() {
-
+    // state variables
     const [currentWord, setCurrentWord] = useState<string>((): string => getRandomWord())
     const [guess, setGuess] = useState<string[]>([])
+    // derived states
+    const wrongGuessCount: number = 
+      guess
+      .filter((letter: string) => !currentWord.split('').includes(letter))
+      .length
 
-    const wrongGuessCount = guess.filter(el => !currentWord.split('').includes(el)).length
+    const isGameLost: boolean = wrongGuessCount >= languages.length
 
-    const isGameLost = wrongGuessCount >= languages.length
-    const isGameWon = currentWord.split('').every(el => guess.includes(el))
-    const isGameOver = isGameLost || isGameWon
+    const isGameWon: boolean = 
+      currentWord
+      .split('')
+      .every((letter: string) => guess.includes(letter))
 
+    const isGameOver: boolean = isGameLost || isGameWon
+    // static values
     const statusClassname = clsx({
         'status': true,
         'won': isGameWon,
