@@ -1,189 +1,171 @@
 import { useState } from "react"
-import { clsx } from "clsx"
+import clsx from "clsx"
+import ReactConfetti from "react-confetti"
 import { languages } from "./languages"
 import { getFarewellText, getRandomWord } from "./utils"
-import Confetti from "react-confetti"
+import { words } from './words'
 
+export default function App() {
 
-export default function AssemblyEndgame() {
-    // State values
-    const [currentWord, setCurrentWord] = useState(() => getRandomWord())
-    const [guessedLetters, setGuessedLetters] = useState([])
+    const [currentWord, setCurrentWord] = useState(() => getRandomWord(words))
+    const [guess, setGuess] = useState([])
 
-    // Derived values
-    const numGuessesLeft = languages.length - 1
-    const wrongGuessCount =
-        guessedLetters.filter(letter => !currentWord.includes(letter)).length
-    const isGameWon =
-        currentWord.split("").every(letter => guessedLetters.includes(letter))
-    const isGameLost = wrongGuessCount >= numGuessesLeft
-    const isGameOver = isGameWon || isGameLost
-    const lastGuessedLetter = guessedLetters[guessedLetters.length - 1]
-    const isLastGuessIncorrect = lastGuessedLetter && !currentWord.includes(lastGuessedLetter)
+    const wrongGuessCount = guess.filter(el => !currentWord.split('').includes(el)).length
 
-    // Static values
-    const alphabet = "abcdefghijklmnopqrstuvwxyz"
+    const isGameLost = wrongGuessCount >= languages.length
+    const isGameWon = currentWord.split('').every(el => guess.includes(el))
+    const isGameOver = isGameLost || isGameWon
 
-    function addGuessedLetter(letter) {
-        setGuessedLetters(prevLetters =>
-            prevLetters.includes(letter) ?
-                prevLetters :
-                [...prevLetters, letter]
-        )
-    }
+    const statusClassname = clsx({
+        'status': true,
+        'won': isGameWon,
+        'lost': isGameLost,
+        'farewell': !isGameOver && wrongGuessCount > 0 && !currentWord.split('').includes(guess[guess.length - 1])
+    })
 
-    function startNewGame() {
-        setCurrentWord(getRandomWord())
-        setGuessedLetters([])
-    }
+    const languageEl = languages.map((el, index) => {
 
-    const languageElements = languages.map((lang, index) => {
-        const isLanguageLost = index < wrongGuessCount
         const styles = {
-            backgroundColor: lang.backgroundColor,
-            color: lang.color
+            backgroundColor: el.backgroundColor,
+            color: el.color
         }
-        const className = clsx("chip", isLanguageLost && "lost")
-        return (
-            <span
-                className={className}
-                style={styles}
-                key={lang.name}
-            >
-                {lang.name}
-            </span>
-        )
-    })
 
-    const letterElements = currentWord.split("").map((letter, index) => {
-        const shouldRevealLetter = isGameLost || guessedLetters.includes(letter)
-        const letterClassName = clsx(
-            isGameLost && !guessedLetters.includes(letter) && "missed-letter"
-        )
-        return (
-            <span key={index} className={letterClassName}>
-                {shouldRevealLetter ? letter.toUpperCase() : ""}
-            </span>
-        )
-    })
-
-    const keyboardElements = alphabet.split("").map(letter => {
-        const isGuessed = guessedLetters.includes(letter)
-        const isCorrect = isGuessed && currentWord.includes(letter)
-        const isWrong = isGuessed && !currentWord.includes(letter)
-        const className = clsx({
-            correct: isCorrect,
-            wrong: isWrong
+        const classname = clsx({
+            'language': true,
+            'lost': index < wrongGuessCount
         })
 
         return (
-            <button
-                className={className}
-                key={letter}
-                disabled={isGameOver}
-                aria-disabled={guessedLetters.includes(letter)}
-                aria-label={`Letter ${letter}`}
-                onClick={() => addGuessedLetter(letter)}
+            <span 
+                key={index} 
+                style={styles}
+                className={classname}
             >
-                {letter.toUpperCase()}
+                {el.name}
+            </span>
+        )
+    })
+
+    const wordLetters = currentWord.split('').map((el, index) => {
+
+        const isMissed = !guess.includes(el)
+        const classname = clsx({ 'missed': isGameLost && isMissed })
+
+        return (
+            <span key={index} className={classname}>
+                { guess.includes(el) || (isGameOver && isMissed) ? el : '' }
+            </span>
+        )
+    })
+
+    const alphabet = "abcdefghijklmnopqrstuvwxyz"
+
+    const keyboard = alphabet.split('').map(el => {
+
+        const classname = clsx({
+            'disabled': guess.includes(el) || isGameOver,
+            'correct': guess.includes(el) && currentWord.split('').includes(el),
+            'incorrect': guess.includes(el) && !currentWord.split('').includes(el)
+        })
+
+        return (
+            <button 
+                key={el} 
+                className={classname}
+                onClick={() => handleGuess(el)}
+                disabled={isGameOver}
+                aria-disabled={guess.includes(el)}
+                aria-label={`letter ${el}`}
+            >
+                {el}
             </button>
         )
     })
 
-    const gameStatusClass = clsx("game-status", {
-        won: isGameWon,
-        lost: isGameLost,
-        farewell: !isGameOver && isLastGuessIncorrect
-    })
-
-    function renderGameStatus() {
-        if (!isGameOver && isLastGuessIncorrect) {
-            return (
-                <p className="farewell-message">
-                    {getFarewellText(languages[wrongGuessCount - 1].name)}
-                </p>
-            )
-        }
-
-        if (isGameWon) {
+    function generateStatusText() {
+        if (!isGameOver) {
+            if (wrongGuessCount > 0 && !currentWord.split('').includes(guess[guess.length - 1])) {
+                return (
+                    <p>
+                        { getFarewellText(languages[wrongGuessCount - 1].name) }
+                    </p>
+                )
+            }
+        } else if (isGameWon) {
             return (
                 <>
                     <h2>You win!</h2>
                     <p>Well done! 🎉</p>
                 </>
             )
-        }
-        if (isGameLost) {
+        } else if (isGameLost) {
             return (
                 <>
                     <h2>Game over!</h2>
                     <p>You lose! Better start learning Assembly 😭</p>
                 </>
             )
-        }
+        } else return null
+    }
 
-        return null
+    function handleGuess(value) {
+        setGuess(prev => prev.includes(value) ? prev : [...prev, value])
+    }
+
+    function playNewGame() {
+        setGuess([])
+        setCurrentWord(() => getRandomWord(words))
     }
 
     return (
-        <main>
-            {
-                isGameWon && 
-                    <Confetti
-                        recycle={false}
-                        numberOfPieces={1000}
-                    />
-            }
+        <main className="container">
+            
             <header>
                 <h1>Assembly: Endgame</h1>
-                <p>Guess the word within 8 attempts to keep the
-                programming world safe from Assembly!</p>
+                <p>Guess the word in under 8 attempts to keep the programming world safe from Assembly!</p>
             </header>
 
-            <section
-                aria-live="polite"
-                role="status"
-                className={gameStatusClass}
-            >
-                {renderGameStatus()}
-            </section>
-
-            <section className="language-chips">
-                {languageElements}
-            </section>
-
-            <section className="word">
-                {letterElements}
-            </section>
-
-            {/* Combined visually-hidden aria-live region for status updates */}
-            <section
-                className="sr-only"
+            <section 
+                className={statusClassname} 
                 aria-live="polite"
                 role="status"
             >
+                { generateStatusText() }
+            </section>
+
+            <section className="languages">{ languageEl }</section>
+
+            <section className="letters">{ wordLetters }</section>
+
+            <section className="sr-only" aria-live="polite" role="status">
                 <p>
-                    {currentWord.includes(lastGuessedLetter) ?
-                        `Correct! The letter ${lastGuessedLetter} is in the word.` :
-                        `Sorry, the letter ${lastGuessedLetter} is not in the word.`
+                    {
+                        currentWord.split('').includes(guess[guess.length - 1]) ?
+                        `Great! the letter ${guess[guess.length - 1]} is in the word` :
+                        `Unfortunately, the letter ${guess[guess.length - 1]} is not in the word`
                     }
-                    You have {numGuessesLeft} attempts left.
+                    You have {languages.length - wrongGuessCount} attempts left.
                 </p>
-                <p>Current word: {currentWord.split("").map(letter =>
-                    guessedLetters.includes(letter) ? letter + "." : "blank.")
-                    .join(" ")}</p>
-
+                <p>
+                    {
+                        `current word is ${currentWord.split('')
+                            .map(el => guess.includes(el) ? el + '.' : 'blank.')
+                            .join(' ')}`
+                    }
+                </p>
             </section>
 
-            <section className="keyboard">
-                {keyboardElements}
-            </section>
+            <section className="keyboard">{ keyboard }</section>
 
-            {isGameOver &&
-                <button
-                    className="new-game"
-                    onClick={startNewGame}
-                >New Game</button>}
+            {
+                isGameWon ? <ReactConfetti /> : null
+            }
+
+            {
+                isGameOver ? 
+                <button className="new-game" onClick={playNewGame}>New Game</button> : 
+                null 
+            }
         </main>
     )
 }
