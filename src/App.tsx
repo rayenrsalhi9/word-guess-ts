@@ -6,8 +6,8 @@ import { getFarewellText, getRandomWord } from "./utils"
 
 export default function App() {
 
-    const [currentWord, setCurrentWord] = useState(() => getRandomWord())
-    const [guess, setGuess] = useState([])
+    const [currentWord, setCurrentWord] = useState<string>((): string => getRandomWord())
+    const [guess, setGuess] = useState<string[]>([])
 
     const wrongGuessCount = guess.filter(el => !currentWord.split('').includes(el)).length
 
