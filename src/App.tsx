@@ -115,13 +115,17 @@ export default function App() {
         } else return null
     }
 
-    function handleGuess(value) {
-        setGuess(prev => prev.includes(value) ? prev : [...prev, value])
+    function handleGuess(letter: string): void {
+        setGuess(
+            (prevGuess: string[]): string[] => prevGuess.includes(letter)
+                ? prevGuess 
+                : [...prevGuess, letter]
+        )
     }
 
-    function playNewGame() {
+    function playNewGame(): void {
         setGuess([])
-        setCurrentWord(() => getRandomWord(words))
+        setCurrentWord((): string => getRandomWord())
     } 
 
     return (
