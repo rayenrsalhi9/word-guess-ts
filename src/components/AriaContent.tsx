@@ -1,9 +1,10 @@
 import type { JSX } from "react"
+import type { Language } from "../languages"
 
 type AriaContentProps = {
     currentWord: string
-    guess: string
-    languages: string[]
+    guess: string[]
+    languages: Language[]
     wrongGuessCount: number
 }
 
