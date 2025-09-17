@@ -1,4 +1,13 @@
-export default function StatusText({statusClassname, generateStatusText}) {
+import type { JSX } from "react"
+
+type propTypes = {
+  statusClassname: string
+  generateStatusText: () => string
+}
+
+export default function StatusText(
+  {statusClassname, generateStatusText}: propTypes
+): JSX.Element {
   return (
    <section 
         className={statusClassname} 
