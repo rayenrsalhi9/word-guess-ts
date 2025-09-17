@@ -120,7 +120,8 @@ export default function App() {
                     <p>You lose! Better start learning Assembly 😭</p>
                 </>
             )
-        } else return null
+        }
+        return null
     }
 
     function handleGuess(letter: string): void {

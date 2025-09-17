@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 type StatusTextProps = {
   statusClassname: string
-  generateStatusText: () => string
+  generateStatusText: () => JSX.Element | null
 }
 
 export default function StatusText(
