@@ -1,12 +1,12 @@
 import type { JSX } from "react"
 
-type propTypes = {
+type PropTypes = {
   statusClassname: string
   generateStatusText: () => string
 }
 
 export default function StatusText(
-  {statusClassname, generateStatusText}: propTypes
+  {statusClassname, generateStatusText}: PropTypes
 ): JSX.Element {
   return (
    <section 
