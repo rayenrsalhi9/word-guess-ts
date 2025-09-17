@@ -1,8 +1,16 @@
 import { useState } from "react"
 import clsx from "clsx"
-import ReactConfetti from "react-confetti"
 import { languages } from "./languages"
 import { getFarewellText, getRandomWord } from "./utils"
+
+import Header from "./components/Header"
+import Languages from "./components/Languages"
+import Letters from "./components/Letters"
+import Keyboard from "./components/Keyboard"
+import AriaContent from "./components/AriaContent"
+import StatusText from "./components/StatusText"
+import Confetti from "./components/Confetti"
+import NewGameButton from "./components/NewGameButton"
 
 export default function App() {
     // state variables
@@ -131,52 +139,33 @@ export default function App() {
     return (
         <main className="container">
             
-            <header>
-                <h1>Assembly: Endgame</h1>
-                <p>Guess the word in under 8 attempts to keep the programming world safe from Assembly!</p>
-            </header>
+            <Header />
 
-            <section 
-                className={statusClassname} 
-                aria-live="polite"
-                role="status"
-            >
-                { generateStatusText() }
-            </section>
+            <StatusText 
+                statusClassname={statusClassname} 
+                generateStatusText={generateStatusText}
+            />
 
-            <section className="languages">{ languageEl }</section>
+            <Languages languageEl={languageEl} />
 
-            <section className="letters">{ wordLetters }</section>
+            <Letters wordLetters={wordLetters} />
 
-            <section className="sr-only" aria-live="polite" role="status">
-                <p>
-                    {
-                        currentWord.split('').includes(guess[guess.length - 1]) ?
-                        `Great! the letter ${guess[guess.length - 1]} is in the word` :
-                        `Unfortunately, the letter ${guess[guess.length - 1]} is not in the word`
-                    }
-                    You have {languages.length - wrongGuessCount} attempts left.
-                </p>
-                <p>
-                    {
-                        `current word is ${currentWord.split('')
-                            .map(el => guess.includes(el) ? el + '.' : 'blank.')
-                            .join(' ')}`
-                    }
-                </p>
-            </section>
+            <AriaContent 
+                currentWord={currentWord} 
+                guess={guess}
+                languages={languages}
+                wrongGuessCount={wrongGuessCount}
+            />
 
-            <section className="keyboard">{ keyboard }</section>
+            <Keyboard keyboard={keyboard} />
 
-            {
-                isGameWon ? <ReactConfetti /> : null
-            }
+            <Confetti isGameWon={isGameWon} />
 
-            {
-                isGameOver ? 
-                <button className="new-game" onClick={playNewGame}>New Game</button> : 
-                null 
-            }
+            <NewGameButton 
+                isGameOver={isGameOver} 
+                playNewGame={playNewGame}
+            />
+            
         </main>
     )
 }
